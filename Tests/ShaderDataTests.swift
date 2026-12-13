@@ -37,17 +37,17 @@ import CoreVideo
         try body.write(to: monolithic, atomically: true, encoding: .utf8)
 
         // The split script preserves the artwork's values exactly.
-        let split = directory.appendingPathComponent("Split.shader")
+        let split = directory.appendingPathComponent("Split Data.shader")
         let script = Process()
         script.executableURL = URL(fileURLWithPath: "/usr/bin/python3")
         script.arguments = ["-I", "scripts/split_shader_data.py", monolithic.path, split.path]
         script.standardOutput = FileHandle.nullDevice
         try script.run(); script.waitUntilExit()
         check(script.terminationStatus == 0, "split_shader_data.py failed")
-        let data = directory.appendingPathComponent("Split.shaderdata")
+        let data = directory.appendingPathComponent("Split Data.shaderdata")
         check(FileManager.default.fileExists(atPath: data.path), "the sidecar was not written")
         let splitSource = try String(contentsOf: split, encoding: .utf8)
-        check(splitSource.hasPrefix("// shader-paper-data: Split.shaderdata 65536 "), "the declaration is not the first line")
+        check(splitSource.hasPrefix("// shader-paper-data: Split Data.shaderdata 65536 "), "the declaration is not the first line")
         check(!splitSource.contains("0.25f,0.5f"), "the table was not moved out of the source")
 
         let size = CGSize(width: 4, height: 4)
@@ -79,7 +79,7 @@ import CoreVideo
         let first = try ShaderProgram(source: split, pipelineCache: cache)
         check(!first.loadedFromArchive, "the first program claimed an archive hit")
         let archives = try FileManager.default.contentsOfDirectory(atPath: cache.path).filter { $0.hasSuffix(".binarchive") }
-        check(archives.count == 1 && archives[0].hasPrefix("Split-"), "expected one saved archive, found \(archives)")
+        check(archives.count == 1 && archives[0].hasPrefix("SplitData-"), "expected one saved archive, found \(archives)")
         let second = try ShaderProgram(source: split, pipelineCache: cache)
         check(second.loadedFromArchive, "the second program compiled instead of loading the archive")
         let archived = pixel(try ShaderKernel(program: second).frame(time: 0, size: size))

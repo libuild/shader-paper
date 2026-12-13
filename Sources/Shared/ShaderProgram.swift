@@ -121,21 +121,25 @@ final class ShaderProgram {
             return nil
         }
         let line = code.prefix { $0 != "\n" }.dropFirst(prefix.count)
+        // Read the two fixed trailing fields from the right. Artwork names
+        // (and therefore their sibling data files) can contain spaces.
         let fields = line.split(separator: " ")
-        guard fields.count == 3, let length = Int(fields[1]), length > 0,
-              fields[0].hasSuffix(".shaderdata"), !fields[0].contains("/"), fields[2].count == 64 else {
+        let name = fields.dropLast(2).joined(separator: " ")
+        guard fields.count >= 3, let length = Int(fields[fields.count - 2]), length > 0,
+              name.hasSuffix(".shaderdata"), !name.contains("/"),
+              let expected = fields.last, expected.count == 64 else {
             throw failure("The shader's data declaration is invalid")
         }
-        let url = source.deletingLastPathComponent().appendingPathComponent(String(fields[0]))
+        let url = source.deletingLastPathComponent().appendingPathComponent(name)
         let bytes: Data
         do { bytes = try Data(contentsOf: url, options: .alwaysMapped) }
-        catch { throw failure("The shader's data file \(fields[0]) is missing") }
-        guard bytes.count == length else { throw failure("The shader's data file \(fields[0]) has the wrong size") }
+        catch { throw failure("The shader's data file \(name) is missing") }
+        guard bytes.count == length else { throw failure("The shader's data file \(name) has the wrong size") }
         let digest = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
-        guard digest == fields[2].lowercased() else { throw failure("The shader's data file \(fields[0]) does not match its shader") }
+        guard digest == expected.lowercased() else { throw failure("The shader's data file \(name) does not match its shader") }
         let buffer = bytes.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: length, options: .storageModeShared) }
         guard let buffer else { throw failure("Could not allocate shader data") }
-        buffer.label = String(fields[0])
+        buffer.label = name
         return buffer
     }
 }

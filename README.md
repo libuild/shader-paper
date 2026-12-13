@@ -10,7 +10,11 @@ https://github.com/user-attachments/assets/ae5789e4-b145-42d4-aa5e-3b1cea606b44
 
 ## The collection
 
-The eleven included wallpapers are **Fable 5**, **GPT6-Astra**, **GPT6-Astra-II**, **Ink**, **Light**, **Weather**, **Portal**, **Flight**, **ARES**, **Vigil**, and **Proof**.
+The twelve included wallpapers are **Fable 5**, **GPT6-Astra**, **GPT6-Astra-II**, **Ink**, **Light**, **Weather**, **Portal**, **Flight**, **ARES**, **Vigil**, **Proof**, and **Vercel X**.
+
+**Vercel X** celebrates Cohort 00 with a chrome [membership card](https://vercel.com/x/apply). The Metal port uses the site’s idle motion and HDR studio lighting. It draws the X procedurally and blends Geist Mono lettering over the reflections. The app bundles the lighting, bevel and lettering data in `Vercel X.shaderdata` for offline use.
+
+![Vercel X](docs/previews/Vercel%20X.png)
 
 **Proof** strikes the [AgentMail](https://agentmail.to/) mark as a proof-finish nickel seal on honed basalt, swept by a swinging softbox, bevel lights, and venetian-blind window light. The relief and slate are ray-cast once per display size; material maps ship in `Proof.shaderdata`.
 
