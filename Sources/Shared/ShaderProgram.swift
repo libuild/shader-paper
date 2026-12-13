@@ -20,7 +20,7 @@ final class ShaderProgram {
 
     /// - pipelineCache: a writable directory for compiled GPU code. Without one,
     ///   pipelines compile normally and nothing is written.
-    init(source: URL, pipelineCache: URL? = nil) throws {
+    init(source: URL, pipelineCache: URL? = nil, custom: Bool = false) throws {
         guard let device = MTLCreateSystemDefaultDevice() else { throw failure("Metal is unavailable") }
         self.device = device
         let code = try String(contentsOf: source, encoding: .utf8)
@@ -31,6 +31,9 @@ final class ShaderProgram {
         let art = MTLRenderPipelineDescriptor()
         art.vertexFunction = library.makeFunction(name: "vertex_main")
         art.fragmentFunction = library.makeFunction(name: "fragment_main")
+        guard art.vertexFunction?.functionType == .vertex, art.fragmentFunction?.functionType == .fragment else {
+            throw failure("Provide vertex_main and fragment_main Metal functions.")
+        }
         art.colorAttachments[0].pixelFormat = .rgba16Float
         let archive = PipelineArchive(directory: pipelineCache, name: source.deletingPathExtension().lastPathComponent,
                                       code: code, device: device)
@@ -48,6 +51,16 @@ final class ShaderProgram {
             descriptors.append(cached)
         }
         let (pipelines, reflections, hit) = try archive.pipelines(for: descriptors)
+        if custom {
+            guard let reflection = reflections[0],
+                  !reflection.vertexBindings.contains(where: { $0.isUsed }),
+                  reflection.fragmentBindings.filter({ $0.isUsed }).allSatisfy({ binding in
+                      guard let buffer = binding as? MTLBufferBinding else { return false }
+                      return buffer.index < 2 && buffer.access == .readOnly && buffer.bufferDataType == .float
+                  }) else {
+                throw failure("Use vertex_id and only constant float fragment buffers 0 (time) and 1 (local hour).")
+            }
+        }
         artPipeline = pipelines[0]
         staticPipeline = pipelines.count > 1 ? pipelines[1] : nil
         loadedFromArchive = hit

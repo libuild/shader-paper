@@ -200,7 +200,7 @@ final class ShaderRenderer {
     /// Compiles the program for an entry. Slow for large artwork, so callers that
     /// must answer promptly (the extension) run it off the main queue and share it.
     static func makeProgram(for entry: ShaderEntry, pipelineCache: URL? = nil) throws -> ShaderProgram {
-        try ShaderProgram(source: entry.sourceURL, pipelineCache: pipelineCache)
+        try ShaderProgram(source: entry.sourceURL, pipelineCache: pipelineCache, custom: entry.customName != nil)
     }
 
     init(entry: ShaderEntry, clock: MotionClock, root: CALayer, scale: CGFloat,

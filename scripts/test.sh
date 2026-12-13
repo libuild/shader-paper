@@ -9,9 +9,12 @@ python3 -I scripts/trace_watermark.py --check
 xcrun swiftc "${common[@]}" Sources/Shared/MotionClock.swift Tests/MotionTests.swift \
   -o build/native/test-motion
 build/native/test-motion
-xcrun swiftc "${common[@]}" Sources/Shared/ShaderLibrary.swift Sources/App/WallpaperSelection.swift \
+xcrun swiftc "${common[@]}" Sources/Shared/*.swift Sources/App/{CustomLibrary,WallpaperSelection}.swift \
   Tests/SelectionTests.swift -o build/native/test-selection -framework AppKit
 build/native/test-selection
+xcrun swiftc "${common[@]}" Sources/Shared/*.swift Sources/App/{CustomLibrary,WallpaperSelection,ShaderCommand}.swift \
+  Tests/CustomShaderTests.swift -o build/native/test-custom -framework AppKit -framework Metal -framework AVFoundation
+build/native/test-custom
 xcrun swiftc "${common[@]}" Sources/Shared/*.swift Tests/ResolutionTests.swift \
   -o build/native/test-resolution -framework AppKit -framework Metal -framework AVFoundation
 build/native/test-resolution Resources

@@ -38,8 +38,7 @@ final class WallpaperXPCHandler: NSObject, WallpaperExtensionXPCProtocol {
                 self.preview = (findProperty("isPreview", in: request) as? Bool) ?? false
                 self.lastID = id
                 let data = findProperty("configuration", in: request) as? Data
-                let name = data.flatMap { String(data: $0, encoding: .utf8) } ?? ShaderLibrary.defaultShader
-                reply(try Engine.shared.acquire(id: id, name: name, size: size, scale: scale, display: display, preview: self.preview), nil)
+                reply(try Engine.shared.acquire(id: id, configuration: data, size: size, scale: scale, display: display, preview: self.preview), nil)
             } catch { extensionLog("Acquire failed: \(error.localizedDescription)"); reply(nil, error) }
         }
     }

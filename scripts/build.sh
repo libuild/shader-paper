@@ -35,8 +35,10 @@ xcrun swiftc "${common[@]}" -parse-as-library -application-extension -Xlinker -e
   "$repo"/Sources/Shared/*.swift "$repo"/Sources/Extension/*.swift \
   -o "$ext/Contents/MacOS/MeditationExtension" \
   -framework AppKit -framework Metal -framework AVFoundation -framework IOSurface -framework QuartzCore -framework ExtensionFoundation -framework Security
-xcrun swiftc "${common[@]}" -parse-as-library "$repo/Sources/Shared/ShaderLibrary.swift" \
-  "$repo"/Sources/App/*.swift -o "$app/Contents/MacOS/VisualMeditation" -framework SwiftUI -framework AppKit
+xcrun swiftc "${common[@]}" -parse-as-library "$repo"/Sources/Shared/*.swift \
+  "$repo"/Sources/App/*.swift -o "$app/Contents/MacOS/VisualMeditation" -framework SwiftUI -framework AppKit -framework Metal -framework AVFoundation
+# A relative alias keeps the CLI and gallery on the same signed executable.
+ln -sfn VisualMeditation "$app/Contents/MacOS/shaderpaper"
 if [[ "${1:-}" != "--reuse-previews" ]]; then
   xcrun swiftc "${common[@]}" -parse-as-library "$repo"/Sources/Shared/*.swift \
     "$repo/Tests/RenderLibrary.swift" -o "$out/render-library" -framework AppKit -framework Metal -framework AVFoundation
@@ -49,6 +51,8 @@ for bundle in "$app" "$ext"; do
   done < "$repo/Resources/Shaders.txt"
   cp "$repo/LICENSE.phosphene" "$bundle/Contents/Resources/LICENSE.phosphene"
 done
+# The authoring template is not part of the curated wallpaper collection.
+cp "$repo/examples/Fold.shader" "$app/Contents/Resources/Fold.shader"
 # The app icon: square artwork masked to the macOS icon shape at every size.
 xcrun swiftc "${common[@]}" -parse-as-library "$repo/scripts/make_icon.swift" -o "$out/make-icon" \
   -framework AppKit -framework SwiftUI

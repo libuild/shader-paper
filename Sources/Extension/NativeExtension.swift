@@ -138,8 +138,14 @@ final class Engine {
         loads[entry.id] = load
         return load
     }
-    func acquire(id: UUID, name: String, size: CGSize, scale: CGFloat, display: UInt32?, preview: Bool) throws -> AnyObject {
-        let entry = ShaderLibrary.entry(name) ?? ShaderLibrary.entry(ShaderLibrary.defaultShader)
+    func acquire(id: UUID, configuration: Data?, size: CGSize, scale: CGFloat, display: UInt32?, preview: Bool) throws -> AnyObject {
+        let entry: ShaderEntry?
+        if let configuration, let custom = try CustomShader.decode(configuration) {
+            entry = try custom.materialize(in: URL.cachesDirectory.appendingPathComponent("CustomShaders"))
+        } else {
+            let name = configuration.flatMap { String(data: $0, encoding: .utf8) } ?? ShaderLibrary.defaultShader
+            entry = ShaderLibrary.entry(name) ?? ShaderLibrary.entry(ShaderLibrary.defaultShader)
+        }
         guard let entry else { throw failure("No bundled shaders") }
         if var existing = surfaces[id], existing.entry.id == entry.id,
            existing.root.bounds.size == size, existing.root.contentsScale == scale {

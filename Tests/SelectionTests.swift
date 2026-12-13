@@ -22,4 +22,3 @@ import Foundation
         print("PASS: shader selection roundtrip and restore preserve independent later display choices")
     }
 }
-func failure(_ description: String) -> NSError { NSError(domain: "Test", code: 1, userInfo: [NSLocalizedDescriptionKey: description]) }

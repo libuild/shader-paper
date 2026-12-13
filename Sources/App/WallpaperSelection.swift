@@ -16,7 +16,7 @@ enum WallpaperSelection {
         return text
     }
     static func register() throws {
-        let bundle = Bundle.main.bundleURL.appendingPathComponent("Contents/Extensions/MeditationExtension.appex")
+        let bundle = ShaderLibrary.bundle.bundleURL.appendingPathComponent("Contents/Extensions/MeditationExtension.appex")
         try run("/usr/bin/pluginkit", ["-a", bundle.path])
     }
     static func containsOurs(_ value: Any) -> Bool {
@@ -28,7 +28,7 @@ enum WallpaperSelection {
     static func selected(in value: Any) -> String? {
         if let dict = value as? [String: Any] {
             if dict["Provider"] as? String == ShaderLibrary.provider, let data = dict["Configuration"] as? Data {
-                return String(data: data, encoding: .utf8)
+                return CustomShader.selectionID(data)
             }
             return dict.values.compactMap { selected(in: $0) }.first
         }
@@ -38,11 +38,11 @@ enum WallpaperSelection {
         guard let data = try? Data(contentsOf: index), let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) else { return nil }
         return selected(in: plist)
     }
-    static func linked(_ current: [String: Any], shader: String, date: Date = Date()) throws -> [String: Any] {
+    static func linked(_ current: [String: Any], shader: String, configuration: Data? = nil, date: Date = Date()) throws -> [String: Any] {
         var result = current
         let options = try PropertyListSerialization.data(fromPropertyList: ["values": ["placement": ["picker": ["_0": ["id": "FillScreen"]]]]], format: .binary, options: 0)
         let container: [String: Any] = ["Type": "linked", "Linked": ["LastSet": date, "LastUse": date, "Content": [
-            "Choices": [["Provider": ShaderLibrary.provider, "Files": [], "Configuration": Data(shader.utf8)]],
+            "Choices": [["Provider": ShaderLibrary.provider, "Files": [], "Configuration": configuration ?? Data(shader.utf8)]],
             "Shuffle": "$null", "EncodedOptionValues": options]]]
         result["AllSpacesAndDisplays"] = container; result["SystemDefault"] = container
         result["Displays"] = [String: Any](); result["Spaces"] = [String: Any]()
@@ -82,7 +82,16 @@ enum WallpaperSelection {
         committed = true
     }
     static func activate(_ shader: String) throws {
-        guard ShaderLibrary.entry(shader) != nil else { throw failure("Unknown shader: \(shader)") }
+        let configuration: Data?
+        if shader.hasPrefix("local:") {
+            guard let local = CustomLibrary.shared.installed.first(where: { $0.id == shader || "local:" + $0.name == shader }) else {
+                throw failure("Custom shader missing or updated. Refresh the gallery and try again.")
+            }
+            configuration = try local.configuration()
+        } else {
+            guard ShaderLibrary.entry(shader) != nil else { throw failure("Unknown shader: \(shader)") }
+            configuration = nil
+        }
         try register()
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         try update { current, data in
@@ -92,7 +101,7 @@ enum WallpaperSelection {
             if !containsOurs(current) || !FileManager.default.fileExists(atPath: support.appendingPathComponent("Previous.plist").path) {
                 try data.write(to: support.appendingPathComponent("Previous.plist"), options: .atomic)
             }
-            return try linked(current, shader: shader)
+            return try linked(current, shader: shader, configuration: configuration)
         }
     }
     static func restore() throws {
