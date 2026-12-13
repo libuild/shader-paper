@@ -49,6 +49,11 @@ for bundle in "$app" "$ext"; do
   done < "$repo/Resources/Shaders.txt"
   cp "$repo/LICENSE.phosphene" "$bundle/Contents/Resources/LICENSE.phosphene"
 done
+# The app icon: square artwork masked to the macOS icon shape at every size.
+xcrun swiftc "${common[@]}" -parse-as-library "$repo/scripts/make_icon.swift" -o "$out/make-icon" \
+  -framework AppKit -framework SwiftUI
+"$out/make-icon" "$repo/Resources/AppIcon.png" "$out/AppIcon.iconset"
+iconutil -c icns "$out/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
 cp "$repo/Sources/App/Info.plist" "$app/Contents/Info.plist"
 cp "$repo/Sources/Extension/Info.plist" "$ext/Contents/Info.plist"
 codesign "${signing[@]}" --entitlements "$repo/Sources/Extension/Entitlements.plist" "$ext"

@@ -10,5 +10,6 @@
 - Resources/Shaders.txt declares the curated collection. Keep shader resources self-contained.
 - Preserve existing bundle/provider identifiers and wallpaper backup locations unless implementing an explicit migration.
 - Do not inspect other models' shader source as part of authoring artwork. Copying and compiling the approved collection is allowed.
+- New artwork and interface changes follow docs/identity.md. The collection is restrained material and light studies.
 - Keep generated binaries, full-resolution stills, movies, and local validation reports under build/.
 - Validate with bash scripts/build.sh and bash scripts/test.sh on a Mac with Metal access. Building and testing must not change the installed wallpaper.

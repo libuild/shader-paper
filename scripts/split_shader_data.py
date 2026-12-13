@@ -6,15 +6,15 @@
 Writes OUT.shader and OUT.shaderdata. Every `constant T name[N] = {...};` with at
 least --min-elements entries (textures, meshes and acceleration data) is packed (16-byte aligned, little endian) into the
 sidecar and replaced by a macro that reads the same element type from
-`aresData`, a `constant uchar*` threaded into every function that reads a table,
+`shaderData`, a `constant uchar*` threaded into every function that reads a table,
 directly or through calls. Entry points receive it at fragment buffer 2.
 The first line declares the sidecar's byte length and SHA-256; the renderer
 refuses a missing or mismatched file. Table contents and element types are
 unchanged, so the shader computes the same values.
 
 Small tables read in hot distance functions stay inline: reading them through
-the pointer made ARES compile ~70% slower, while moving only the large tables
-leaves compile time, frame time and every output byte unchanged.
+the pointer can make a large shader compile ~70% slower, while moving only the
+large tables leaves compile time, frame time and every output byte unchanged.
 """
 import hashlib
 import re
@@ -22,7 +22,7 @@ import struct
 import sys
 from pathlib import Path
 
-PARAM = "aresData"
+PARAM = "shaderData"
 TYPES = {"float": ("f", 1, 4), "float2": ("f", 2, 8), "float4": ("f", 4, 16),
          "int": ("i", 1, 4), "uint": ("I", 1, 4), "uint4": ("I", 4, 16)}
 TABLE = re.compile(r"^constant (\w+) (\w+)\[(\d+)\]\s*=\s*\{(.*?)\};[ \t]*$", re.S | re.M)

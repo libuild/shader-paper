@@ -14,10 +14,21 @@ import SwiftUI
         }
     }
     var body: some Scene {
-        WindowGroup("Shader Paper") { GalleryView() }
+        WindowGroup("Shader Paper") { GalleryView().tint(.lamplight) }
             .defaultSize(width: 920, height: 740)
             .windowResizability(.contentMinSize)
     }
+}
+
+extension Color {
+    /// The amber under the icon's sheet, taken deeper: the app's one accent. It
+    /// is deeper still in light mode so links and the selection ring keep their
+    /// contrast on a pale window.
+    static let lamplight = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0.73, green: 0.47, blue: 0.20, alpha: 1)
+            : NSColor(srgbRed: 0.60, green: 0.37, blue: 0.13, alpha: 1)
+    })
 }
 
 struct GalleryView: View {
@@ -54,9 +65,9 @@ struct GalleryView: View {
                                 }.padding(.horizontal, 2)
                             }
                             .padding(7)
-                            .background(chosen == entry.id ? Color.accentColor.opacity(0.08) : Color.clear)
+                            .background(chosen == entry.id ? Color.lamplight.opacity(0.08) : Color.clear)
                             .clipShape(RoundedRectangle(cornerRadius: 13))
-                            .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(chosen == entry.id ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: chosen == entry.id ? 2 : 1))
+                            .overlay(RoundedRectangle(cornerRadius: 13).strokeBorder(chosen == entry.id ? Color.lamplight : Color.primary.opacity(0.08), lineWidth: chosen == entry.id ? 2 : 1))
                             .contentShape(Rectangle())
                         }.buttonStyle(.plain).accessibilityLabel("Choose \(entry.name)")
                     }
@@ -82,7 +93,7 @@ struct GalleryView: View {
                     do { try WallpaperSelection.restore(); active = WallpaperSelection.current(); message = "Previous wallpaper restored." }
                     catch { self.error = error.localizedDescription }
                 }.disabled(!FileManager.default.fileExists(atPath: WallpaperSelection.support.appendingPathComponent("Previous.plist").path))
-            }.font(.caption).buttonStyle(.link)
+            }.font(.caption).buttonStyle(.plain).foregroundStyle(.tint)
         }
         .padding(26).frame(minWidth: 720, minHeight: 540)
         .onAppear { if let active { chosen = active } }

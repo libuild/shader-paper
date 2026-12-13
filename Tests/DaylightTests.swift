@@ -122,7 +122,7 @@ import CoreVideo
             precondition(renderer.isUpdatingDaylight && !renderer.isRendering, "Stopping motion also stopped daylight")
             renderer.setDaylightUpdatesEnabled(false)
         }
-        for name in ["Flight", "Portal"] {
+        for name in ["Flight", "Portal", "Watermark"] {
             try checkDaylight(entries.first { $0.id == name }!)
         }
 
@@ -138,6 +138,6 @@ import CoreVideo
                      "Artwork without a local-hour input must not acquire a daylight timer")
         precondition(ordinaryRenderer.frameCount == ordinaryCount && ordinaryRenderer.lastFrame === ordinaryFrame,
                      "Other wallpapers must retain their exact held surface")
-        print("PASS: civil time, DST, time zones, Flight and Portal daylight, smooth transitions, midnight continuity, frozen motion, suspension, and unchanged ordinary wallpapers")
+        print("PASS: civil time, DST, time zones, Flight, Portal and Watermark daylight, smooth transitions, midnight continuity, frozen motion, suspension, and unchanged ordinary wallpapers")
     }
 }

@@ -237,7 +237,7 @@ import CryptoKit
         let report: [String: Any] = ["device": MTLCreateSystemDefaultDevice()!.name, "width": 5120, "height": 2880,
             "date": ISO8601DateFormatter().string(from: Date()), "warmups": 4, "samples": 12,
             "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled, "results": rows]
-        let output = URL(fileURLWithPath: "build/ares-v3/codex-renderer")
+        let output = URL(fileURLWithPath: "build/native/static-pass")
         try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
         try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: output.appendingPathComponent("performance.json"))
     }

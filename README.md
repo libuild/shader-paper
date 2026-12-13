@@ -1,8 +1,10 @@
 # Shader Paper
 
+<img src="docs/icon.png" width="112" align="right" alt="The Shader Paper icon: a satin sheet lifting to show the light underneath">
+
 Living wallpapers, drawn in Metal.
 
-Shader Paper renders directly from a saved clock—no recorded loops. It animates while your Mac is locked or showing its screen saver, eases to a stop when you return, holds the settled frame while you work, and resumes where it left off next time. **Flight** and **Portal** also follow your Mac's local time on a fixed daily schedule (no location access), refreshing their lighting about once a minute while still: Flight moves through dawn, daylight, sunset, and moonlit clouds; Portal eases into daylight from 06:30 to 09:00 and back to a dark evening studio from 17:00 to 20:30.
+Shader Paper renders directly from a saved clock—no recorded loops. It animates while your Mac is locked or showing its screen saver, eases to a stop when you return, holds the settled frame while you work, and resumes where it left off next time. **Flight**, **Portal**, and **Watermark** also follow your Mac's local time on a fixed daily schedule (no location access), refreshing their lighting about once a minute while still: Flight moves through dawn, daylight, sunset, and moonlit clouds; Portal eases into daylight from 06:30 to 09:00 and back to a dark evening studio from 17:00 to 20:30; Watermark keeps the same hours, trading window light for a lamp behind the sheet.
 
 https://github.com/user-attachments/assets/ae5789e4-b145-42d4-aa5e-3b1cea606b44
 
@@ -10,7 +12,13 @@ https://github.com/user-attachments/assets/ae5789e4-b145-42d4-aa5e-3b1cea606b44
 
 ## The collection
 
-The twelve included wallpapers are **Fable 5**, **GPT6-Astra**, **GPT6-Astra-II**, **Ink**, **Light**, **Weather**, **Portal**, **Flight**, **ARES**, **Vigil**, **Proof**, and **Vercel X**.
+The twelve included wallpapers are **Fable 5**, **GPT6-Astra**, **GPT6-Astra-II**, **Ink**, **Light**, **Weather**, **Portal**, **Flight**, **Vigil**, **Proof**, **Vercel X**, and **Watermark**.
+
+**Watermark** is a sheet of laid paper held up to a window, with the [Okta](https://www.okta.com/) aura as its watermark and the [Auth0](https://auth0.com/) shield as its countermark. Nothing is printed. The paper is thinner over each mark, so more light comes through, which is how papermakers have signed their sheets since the 1200s. By day the light is sun and sky through a spray of leaves that stirs while the Mac is locked. From dusk a lamp is lit behind the sheet. The outlines are traced from the published logos by `scripts/trace_watermark.py`, and the shader needs no data file.
+
+| Day | Dusk | Night |
+| --- | --- | --- |
+| ![Watermark by day](docs/previews/Watermark.png) | ![Watermark at dusk](docs/previews/Watermark-dusk.png) | ![Watermark at night](docs/previews/Watermark-night.png) |
 
 **Vercel X** celebrates Cohort 00 with a chrome [membership card](https://vercel.com/x/apply). The Metal port uses the site’s idle motion and HDR studio lighting. It draws the X procedurally and blends Geist Mono lettering over the reflections. The app bundles the lighting, bevel and lettering data in `Vercel X.shaderdata` for offline use.
 
@@ -28,11 +36,6 @@ The twelve included wallpapers are **Fable 5**, **GPT6-Astra**, **GPT6-Astra-II*
 | --- | --- |
 | ![Portal](docs/previews/Portal.png) | ![Flight](docs/previews/Flight.png) |
 | The [WorkOS](https://workos.com/) mark sculpted in bead-blasted magnesium, turning slowly under directional daylight or a dark evening studio with colored edge reflections. | Tiny airliners crossing sunlit cloud banks, leaving fine trails that slowly dissolve. |
-
-| ARES |
-| --- |
-| ![ARES](docs/previews/ARES.png) |
-| A point-down gunmetal sword with crimson energy breathing through the blade, surrounded by curling red mist and flowing sheer silk. Static geometry renders once per display size (~0.2 s at 5K) using `ARES.shaderdata`; on a new Mac or macOS version, one-time GPU compilation takes ~15 s while showing a preview still. |
 
 | Ink | Light | Weather |
 | --- | --- | --- |
@@ -79,6 +82,7 @@ Run `bash scripts/benchmark.sh` to benchmark native rendering across 1440p, 4K, 
 | `Sources/Shared` | Metal renderer, shader library, and saved clock |
 | `Resources/shaders` | Self-contained artwork |
 | `Resources/Shaders.txt` | Included collection |
+| `Resources/AppIcon.png` | Icon artwork, masked to the macOS icon shape at build time |
 | `Tests` | Rendering, motion, and selection checks |
 
 ### Rendering and shader contract
@@ -89,6 +93,6 @@ Run `bash scripts/benchmark.sh` to benchmark native rendering across 1440p, 4K, 
 - **Static cache pass:** Declare `// shader-paper-static: FMT0 [FMT1 [FMT2 [FMT3]]]` in the first five lines to run `fragment_static` once per native display size in 512×512 tiles, with optional data at buffer 2 and `float4(staticWidth, staticHeight, renderWidth, renderHeight)` at buffer 3. `fragment_main` receives that viewport and the cached targets at textures 0–3, including during reduced-resolution animation.
 - **GPU cache and thumbnails:** The extension compiles shaders in the background and caches GPU code; build and test tools never write that cache. Thumbnails render via `fragment_main` at fixed noon lighting.
 
-See [architecture](docs/architecture.md) and the [artwork review](docs/studies/README.md).
+See [architecture](docs/architecture.md), the [visual identity](docs/identity.md), and the [artwork review](docs/studies/README.md).
 
 Shader Paper grew out of [A Visual Meditation on Thinking](https://github.com/kanalo-shrek/a-visual-meditation). Source history and attributions are in [NOTICE.md](NOTICE.md).

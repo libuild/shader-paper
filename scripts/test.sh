@@ -4,6 +4,8 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$repo"
 mkdir -p build/native build/module-cache
 common=(-O -swift-version 5 -parse-as-library -module-cache-path build/module-cache)
+# Watermark's outlines must match the published marks they were traced from.
+python3 -I scripts/trace_watermark.py --check
 xcrun swiftc "${common[@]}" Sources/Shared/MotionClock.swift Tests/MotionTests.swift \
   -o build/native/test-motion
 build/native/test-motion

@@ -43,6 +43,7 @@ plist_value() {
 
 [[ -x "$app/Contents/MacOS/VisualMeditation" ]] || fail 'The app executable is missing.'
 [[ -x "$ext/Contents/MacOS/MeditationExtension" ]] || fail 'The wallpaper extension executable is missing.'
+[[ -s "$app/Contents/Resources/AppIcon.icns" ]] || fail 'The app icon is missing.'
 [[ "$(plist_value "$app" CFBundleIdentifier)" == com.avisualmeditation.wallpaper ]] || fail 'Unexpected app identity.'
 [[ "$(plist_value "$ext" CFBundleIdentifier)" == com.avisualmeditation.wallpaper.shader-extension ]] || fail 'Unexpected wallpaper provider identity.'
 version="$(plist_value "$app" CFBundleShortVersionString)"
